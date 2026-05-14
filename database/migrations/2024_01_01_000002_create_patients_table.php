@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('mrn')->unique()->comment('Medical Record Number');
             $table->string('name');
             $table->date('date_of_birth')->nullable();
-            $table->enum('gender', ['male', 'female', 'other'])->nullable();
+            $table->string('gender', 10)->nullable()->comment('male, female, other');
             $table->string('phone', 30)->nullable();
             $table->string('blood_type', 5)->nullable();
             $table->text('known_allergies')->nullable()->comment('Critical: checked on every prescription');

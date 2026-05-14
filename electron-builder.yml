@@ -1,0 +1,53 @@
+appId: com.clinicos.ders
+productName: ClinicOS
+copyright: Copyright © 2024 ClinicOS
+directories:
+  output: dist
+  buildResources: resources
+files:
+  - electron/**/*
+  - package.json
+extraResources:
+  - from: .
+    to: app
+    filter:
+      - "app/**"
+      - "bootstrap/**"
+      - "config/**"
+      - "database/**"
+      - "php/**"
+      - "public/**"
+      - "resources/**"
+      - "routes/**"
+      - "storage/**"
+      - "vendor/**"
+      - "artisan"
+      - "composer.json"
+      - "composer.lock"
+      - ".env.example"
+      - "artisan"
+asar: true
+asarUnpack:
+  - "node_modules/**"
+win:
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  uninstallDisplayName: "ClinicOS ${version}"
+  installerIcon: resources/icon.ico
+  shortcutName: ClinicOS
+portable:
+  artifactName: "ClinicOS-${version}-portable.${ext}"
+compression: maximum
+removePackageScripts: true
+nodeGypRebuild: false
+npmRebuild: false

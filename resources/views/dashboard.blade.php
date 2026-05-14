@@ -2,7 +2,7 @@
 
 @section('title', 'Dashboard')
 @section('page-title', 'Dashboard')
-@section('page-subtitle', 'Good ' . (now()->hour < 12 ? 'morning' : (now()->hour < 17 ? 'afternoon' : 'evening')) . ', ' . auth()->user()->name)
+@section('page-subtitle', 'Good ' . (now()->hour < 12 ? 'morning' : (now()->hour < 17 ? 'afternoon' : 'evening')) . ', ' . (optional(auth()->user())->name ?? 'Doctor'))
 
 @section('header-actions')
     <a href="{{ route('patients.create') }}"
@@ -48,10 +48,10 @@
             @forelse($todayVisits as $visit)
                 <a href="{{ route('visits.edit', $visit) }}" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
                     <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 font-semibold text-xs flex-shrink-0">
-                        {{ strtoupper(substr($visit->patient->name, 0, 2)) }}
+                        {{ strtoupper(substr(optional($visit->patient)->name ?? '??', 0, 2)) }}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <div class="text-sm font-medium text-gray-900 truncate">{{ $visit->patient->name }}</div>
+                        <div class="text-sm font-medium text-gray-900 truncate">{{ optional($visit->patient)->name ?? 'Deleted Patient' }}</div>
                         <div class="text-xs text-gray-400">{{ $visit->visited_at->format('g:i A') }}</div>
                     </div>
                     <span class="text-xs px-2 py-0.5 rounded-full badge-status-{{ $visit->status }}">
@@ -77,7 +77,7 @@
                 <a href="{{ route('visits.edit', $visit) }}" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
                     <div class="w-2 h-2 bg-yellow-400 rounded-full flex-shrink-0"></div>
                     <div class="min-w-0 flex-1">
-                        <div class="text-sm font-medium text-gray-900 truncate">{{ $visit->patient->name }}</div>
+                        <div class="text-sm font-medium text-gray-900 truncate">{{ optional($visit->patient)->name ?? 'Deleted Patient' }}</div>
                         <div class="text-xs text-gray-400">Visit {{ $visit->visited_at->diffForHumans() }}</div>
                     </div>
                 </a>
@@ -100,7 +100,7 @@
                         <div class="text-xs text-gray-400 uppercase">{{ $visit->follow_up_date->format('M') }}</div>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <div class="text-sm font-medium text-gray-900 truncate">{{ $visit->patient->name }}</div>
+                        <div class="text-sm font-medium text-gray-900 truncate">{{ optional($visit->patient)->name ?? 'Deleted Patient' }}</div>
                         <div class="text-xs text-gray-400">{{ $visit->follow_up_date->diffForHumans() }}</div>
                     </div>
                 </a>

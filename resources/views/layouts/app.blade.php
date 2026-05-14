@@ -4,22 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#2563EB">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/x-icon" href="/icon.ico">
     <title>@yield('title', 'DERS') — Doctor's Examination Room</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <style type="text/tailwindcss">
-        [x-cloak] { display: none !important; }
-        .sidebar-link { @apply flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-blue-50 hover:text-blue-700 transition-colors; }
-        .sidebar-link.active { @apply bg-blue-50 text-blue-700; }
-        .badge-status-open { @apply bg-blue-100 text-blue-700; }
-        .badge-status-completed { @apply bg-green-100 text-green-700; }
-        .badge-status-pending_results { @apply bg-yellow-100 text-yellow-700; }
-    </style>
+    @vite('resources/js/app.js')
 </head>
 <body class="h-full" x-data="{ sidebarOpen: false }">
 
 <div class="flex h-full">
+
+    {{-- ── Offline Indicator ────────────────────────────────────────────────── --}}
+    <div id="offline-indicator" class=" hidden fixed top-0 left-0 right-0 z-[10000] bg-yellow-500 text-white text-center text-xs font-medium py-1">
+        You are offline — some features may be unavailable
+    </div>
 
     {{-- ── Mobile Sidebar Backdrop ────────────────────────────────────────── --}}
     <div x-show="sidebarOpen" x-transition.opacity class="fixed inset-0 bg-gray-900 bg-opacity-50 z-40 lg:hidden" @click="sidebarOpen = false" x-cloak></div>
@@ -48,11 +46,11 @@
         <div class="px-4 py-3 border-b border-gray-100">
             <div class="flex items-center gap-2">
                 <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 font-semibold text-sm">
-                    {{ auth()->user()->initials }}
+                    {{ optional(auth()->user())->initials ?? '??' }}
                 </div>
                 <div class="min-w-0">
-                    <div class="text-sm font-medium text-gray-900 truncate">{{ auth()->user()->name }}</div>
-                    <div class="text-xs text-gray-400 truncate">{{ auth()->user()->specialization }}</div>
+                    <div class="text-sm font-medium text-gray-900 truncate">{{ optional(auth()->user())->name ?? 'Doctor' }}</div>
+                    <div class="text-xs text-gray-400 truncate">{{ optional(auth()->user())->specialization ?? '' }}</div>
                 </div>
             </div>
         </div>
@@ -84,6 +82,28 @@
                 Patients
             </a>
         </nav>
+
+        {{-- License Info --}}
+        <div x-data="licenseInfo()" x-init="init()" class="px-3 py-3 border-t border-gray-100">
+            <template x-if="loading">
+                <div class="text-xs text-gray-400 text-center py-1">Loading license...</div>
+            </template>
+            <template x-if="!loading && error">
+                <div class="text-xs text-red-500 text-center py-1" x-text="error"></div>
+            </template>
+            <template x-if="!loading && !error && data">
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">License</span>
+                        <span class="text-xs font-semibold" :class="daysClass" x-text="daysText"></span>
+                    </div>
+                    <button @click="resetLicense" class="sidebar-link w-full text-left text-xs text-red-500 hover:bg-red-50 hover:text-red-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        Reset License
+                    </button>
+                </div>
+            </template>
+        </div>
 
         {{-- Logout --}}
         <div class="px-3 py-3 border-t border-gray-100">
@@ -149,6 +169,96 @@
     </main>
 </div>
 
+<div x-data="toastHandler()" x-init="init()">
+    <template x-for="(toast, i) in toasts" :key="i">
+        <div x-show="toast.show" x-transition:enter="transform ease-out duration-300"
+             x-transition:enter-start="translate-x-full opacity-0"
+             x-transition:enter-end="translate-x-0 opacity-100"
+             x-transition:leave="transform ease-in duration-200"
+             x-transition:leave-start="translate-x-0 opacity-100"
+             x-transition:leave-end="translate-x-full opacity-0"
+             class="fixed top-4 right-4 z-[9999] flex items-start gap-3 px-4 py-3 rounded-xl shadow-lg border min-w-[320px] max-w-md"
+             :class="toast.bg + ' ' + toast.border + ' ' + toast.text">
+            <span class="text-lg" x-text="toast.icon"></span>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium" x-text="toast.title"></p>
+                <p x-show="toast.message" class="text-xs mt-0.5 opacity-90" x-text="toast.message"></p>
+            </div>
+            <button @click="dismiss(i)" class="opacity-60 hover:opacity-100 flex-shrink-0">&times;</button>
+        </div>
+    </template>
+</div>
+
+<script>
+function toastHandler() {
+    return {
+        toasts: [],
+        init() {
+            // Read flash messages from Blade session and convert to toasts
+            const flashes = [
+                @if(session('success'))  { type: 'success',  title: 'Success',  message: '{{ session('success') }}' }, @endif
+                @if(session('error'))    { type: 'error',    title: 'Error',    message: '{{ session('error') }}' }, @endif
+                @if(session('info'))     { type: 'info',     title: 'Info',     message: '{{ session('info') }}' }, @endif
+                @if(session('warning'))  { type: 'warning',  title: 'Warning',  message: '{{ session('warning') }}' }, @endif
+            ];
+            flashes.forEach(f => this.add(f.type, f.title, f.message));
+        },
+        add(type, title, message) {
+            const config = {
+                success: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-800', icon: '\u2705' },
+                error:   { bg: 'bg-red-50',   border: 'border-red-200',   text: 'text-red-800',   icon: '\u26A0\uFE0F' },
+                info:    { bg: 'bg-blue-50',  border: 'border-blue-200',  text: 'text-blue-800',  icon: '\u2139\uFE0F' },
+                warning: { bg: 'bg-yellow-50',border: 'border-yellow-200',text: 'text-yellow-800',icon: '\u26A0\uFE0F' },
+            };
+            const c = config[type] || config.info;
+            const toast = { ...c, title, message, show: true };
+            this.toasts.push(toast);
+            setTimeout(() => { toast.show = false; }, 5000);
+        },
+        dismiss(i) { if (this.toasts[i]) this.toasts[i].show = false; },
+    };
+}
+
+function licenseInfo() {
+    return {
+        loading: true,
+        error: null,
+        data: null,
+        daysRemaining: 0,
+        async init() {
+            try {
+                const info = await window.ders.app.getInfo();
+                if (info && info.license && info.license.expiresAt) {
+                    this.data = info.license;
+                    const now = new Date();
+                    const expires = new Date(info.license.expiresAt);
+                    this.daysRemaining = Math.max(0, Math.ceil((expires - now) / (1000 * 60 * 60 * 24)));
+                } else {
+                    this.error = 'No license data';
+                }
+            } catch (e) {
+                this.error = 'Unavailable';
+            } finally {
+                this.loading = false;
+            }
+        },
+        get daysClass() {
+            if (this.daysRemaining > 30) return 'text-green-600';
+            if (this.daysRemaining > 7) return 'text-yellow-600';
+            return 'text-red-600';
+        },
+        get daysText() {
+            if (this.daysRemaining <= 0) return 'Expired';
+            return this.daysRemaining + ' day' + (this.daysRemaining !== 1 ? 's' : '');
+        },
+        resetLicense() {
+            if (confirm('Reset license? This will require re-activation.')) {
+                window.ders.license.reset();
+            }
+        },
+    };
+}
+</script>
 @stack('scripts')
 </body>
 </html>

@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] { display: none !important; }
+
+.sidebar-link {
+    @apply flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-blue-50 hover:text-blue-700 transition-colors;
+}
+.sidebar-link.active {
+    @apply bg-blue-50 text-blue-700;
+}
+.badge-status-open {
+    @apply bg-blue-100 text-blue-700;
+}
+.badge-status-completed {
+    @apply bg-green-100 text-green-700;
+}
+.badge-status-pending_results {
+    @apply bg-yellow-100 text-yellow-700;
+}

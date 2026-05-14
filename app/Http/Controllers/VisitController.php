@@ -30,11 +30,15 @@ class VisitController extends Controller
     {
         $this->authorize('view', $patient);
 
-        $visit = $this->visitService->openVisit($patient, $request->validated());
-        $this->auditService->log('visit.created', $visit);
-
-        return redirect()->route('visits.edit', $visit)
-            ->with('info', 'Examination session opened. Fill in the details below.');
+        try {
+            $visit = $this->visitService->openVisit($patient, $request->validated());
+            $this->auditService->log('visit.created', $visit);
+            return redirect()->route('visits.edit', $visit)
+                ->with('info', 'Examination session opened. Fill in the details below.');
+        } catch (\RuntimeException $e) {
+            return redirect()->route('patients.show', $patient)
+                ->with('error', $e->getMessage());
+        }
     }
 
     public function show(Visit $visit): View

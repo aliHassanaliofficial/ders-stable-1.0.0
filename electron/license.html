@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activate License</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f5f5f7 0%, #fafafa 100%);
+      color: #1d1d1f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .logo h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1d1d1f;
+      letter-spacing: -0.5px;
+    }
+
+    .logo p {
+      color: #86868b;
+      font-size: 15px;
+      margin-top: 8px;
+      font-weight: 400;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 40px;
+      border: 1px solid #e5e5e7;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .card h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #1d1d1f;
+    }
+
+    .card p {
+      color: #86868b;
+      font-size: 14px;
+      margin-bottom: 28px;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1d1d1f;
+      letter-spacing: 0px;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #f5f5f7;
+      border: 1px solid #e5e5e7;
+      border-radius: 10px;
+      color: #1d1d1f;
+      font-size: 15px;
+      font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+      outline: none;
+      transition: background 0.15s, border 0.15s, box-shadow 0.15s;
+    }
+
+    input:hover {
+      background: #f9f9fb;
+      border-color: #d2d2d7;
+    }
+
+    input:focus {
+      background: #ffffff;
+      border-color: #0071e3;
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+    }
+
+    input::placeholder {
+      color: #a1a1a6;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #a1a1a6;
+      margin-top: 6px;
+      font-weight: 400;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      background: #0071e3;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 12px;
+    }
+
+    .btn:hover {
+      background: #0077ed;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #0071e3;
+      border: 1px solid #d2d2d7;
+      margin-top: 12px;
+    }
+
+    .btn-secondary:hover {
+      background: #f5f5f7;
+      border-color: #a1a1a6;
+    }
+
+    .btn-secondary:active {
+      background: #ebebf0;
+    }
+
+    .error {
+      background: #fef2f2;
+      color: #d70015;
+      padding: 12px 16px;
+      border: 1px solid #fad4d4;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 20px;
+      display: none;
+      font-weight: 500;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .success {
+      background: #f0fdf4;
+      color: #107c10;
+      padding: 12px 16px;
+      border: 1px solid #dcf5d8;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 20px;
+      display: none;
+      font-weight: 500;
+    }
+
+    .success.show {
+      display: block;
+    }
+
+    .spinner {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .spinner.show {
+      display: block;
+    }
+
+    .spinner::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid #e5e5e7;
+      border-top-color: #0071e3;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: #a1a1a6;
+      font-weight: 400;
+    }
+
+    .footer a {
+      color: #0071e3;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .footer a:hover {
+      color: #0077ed;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="logo">
+      <h1>DERS</h1>
+      <p>Clinic Management System</p>
+    </div>
+    <div class="card">
+      <h2>License Activation</h2>
+      <p>Enter your license key to activate the application. Your license will be bound to this device.</p>
+
+      <div class="form-group">
+        <label for="licenseKey">License Key</label>
+        <input type="text" id="licenseKey" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+        <div class="hint"></div>
+      </div>
+
+      <div class="form-group" style="display:none;" id="serverUrlGroup">
+        <label for="serverUrl">License Server (optional)</label>
+        <input type="text" id="serverUrl" placeholder="https://license.your-server.com/api/validate">
+      </div>
+
+      <button class="btn" id="activateBtn" onclick="activate()">Activate</button>
+      <button class="btn btn-secondary" id="offlineBtn" onclick="activateOffline()">Activate Offline</button>
+
+      <div class="spinner" id="spinner"></div>
+      <div class="error" id="error"></div>
+      <div class="success" id="success"></div>
+    </div>
+    <div class="footer">Contact support <a href="mailto: info.eraengines@gmail.com">info.eraengines@gmail.com</a> for
+      license keys</div>
+      <div class="footer">&copy; 2026-2027 Powered by Era Engines</div>
+  </div>
+
+  <script>
+    let activating = false;
+
+    window.ders.license.onError((msg) => {
+      activating = false;
+      document.getElementById('spinner').classList.remove('show');
+      document.getElementById('activateBtn').disabled = false;
+      const el = document.getElementById('error');
+      el.textContent = msg || 'Activation failed. Please check your license key.';
+      el.classList.add('show');
+    });
+
+    function activate() {
+      if (activating) return;
+      const key = document.getElementById('licenseKey').value.trim();
+      if (!key) {
+        document.getElementById('error').textContent = 'Please enter a license key.';
+        document.getElementById('error').classList.add('show');
+        return;
+      }
+      activating = true;
+      document.getElementById('spinner').classList.add('show');
+      document.getElementById('activateBtn').disabled = true;
+      document.getElementById('error').classList.remove('show');
+      document.getElementById('success').classList.remove('show');
+
+      const serverUrl = document.getElementById('serverUrl').value.trim() || null;
+      window.ders.license.activate(key, serverUrl);
+    }
+
+    function activateOffline() {
+      if (activating) return;
+      const key = document.getElementById('licenseKey').value.trim();
+      if (!key) {
+        document.getElementById('error').textContent = 'Please enter a license key.';
+        document.getElementById('error').classList.add('show');
+        return;
+      }
+      activating = true;
+      document.getElementById('spinner').classList.add('show');
+      document.getElementById('activateBtn').disabled = true;
+      document.getElementById('error').classList.remove('show');
+      document.getElementById('success').classList.remove('show');
+
+      window.ders.license.activate(key, null);
+    }
+  </script>
+</body>
+
+</html>

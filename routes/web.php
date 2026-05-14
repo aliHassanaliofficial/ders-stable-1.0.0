@@ -10,6 +10,11 @@ use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\VisitController;
 use Illuminate\Support\Facades\Route;
 
+// ── Offline Page (for service worker) ──────────────────────────────────────────
+Route::get('/offline', function () {
+    return response()->view('offline')->header('Cache-Control', 'public, max-age=86400');
+});
+
 // ── Auth ──────────────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login',  [LoginController::class, 'showLogin'])->name('login');

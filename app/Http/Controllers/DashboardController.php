@@ -4,13 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Visit;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
         $doctor = Auth::user();
+
+        if (!$doctor) {
+            return redirect()->route('login')->with('error', 'Account not found.');
+        }
 
         // Today's visits
         $todayVisits = $doctor->visits()
