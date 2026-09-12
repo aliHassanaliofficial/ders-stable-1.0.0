@@ -9,7 +9,7 @@ class PhpServer {
     this.phpBinary = options.phpBinary || 'php';
     this.artisanPath = options.artisanPath || process.cwd();
     this.host = options.host || '127.0.0.1';
-    this.port = options.port || 8000;
+    this.port = options.port || 9800;
     this.envPath = options.envPath || path.join(this.artisanPath, '.env');
     this.dbPath = options.dbPath || '';
     this.storagePath = options.storagePath || path.join(this.artisanPath, 'storage');
